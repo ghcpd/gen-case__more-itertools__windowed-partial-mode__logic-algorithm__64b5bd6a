@@ -1,0 +1,54 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: more-itertools/more-itertools
+- Local repo: /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_goldeneye_jizq9exp/repo  (read & edit files here)
+- Docker container: bugbash-ba4a94b0  (test here, repo mounted at /repo)
+
+## Problem Statement
+After updating to the latest version of more-itertools, the `windowed()` function seems to be producing an extra result at the end when I use a window size of 1.
+
+```python
+from more_itertools import windowed
+
+result = list(windowed([1, 2, 3, 4, 5], 1))
+# Returns: [(1,), (2,), (3,), (4,), (5,), (None,)]
+# Expected: [(1,), (2,), (3,), (4,), (5,)]
+```
+
+There's an unwanted `(None,)` tuple being appended to the output. This didn't happen in the version I was using before (I think it was 10.x).
+
+This is breaking my data processing pipeline — I iterate over the windowed results and each item goes through a validation step that rejects None. With the extra entry at the end, the whole pipeline fails.
+
+I initially thought maybe I had a dependency version conflict or something, but I reproduced it in a clean virtual environment. Could be some edge case with how the function handles reaching the end of a sequence? Larger window sizes seem fine from my quick testing, it's specifically with a window of 1 that I see the problem.
+
+Environment: Python 3.11.4, installed via pip
+
+## Setup (if needed)
+```bash
+docker exec bugbash-ba4a94b0 bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_goldeneye_jizq9exp/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-ba4a94b0 bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_goldeneye_jizq9exp/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_goldeneye_jizq9exp/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-ba4a94b0 bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_goldeneye_jizq9exp/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
