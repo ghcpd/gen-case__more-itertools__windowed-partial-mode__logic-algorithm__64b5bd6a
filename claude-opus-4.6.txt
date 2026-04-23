@@ -1,0 +1,297 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `6045932d-c71b-40c5-8ed7-a277a607f1af`  
+> - **Started:** 4/23/2026, 1:48:57 AM  
+> - **Duration:** 38s  
+> - **Exported:** 4/23/2026, 1:49:35 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_79893d06.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_79893d06.txt.**
+
+/tmp/prompt_79893d06.txt
+
+<details>
+<summary>55 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: more-itertools/more-itertools
+7. - Local repo: /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo  (read & edit files here)
+8. - Docker container: bugbash-f91e7cdc  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After updating to the latest version of more-itertools, the `windowed()` function seems to be producing an extra result at the end when I use a window size of 1.
+12. 
+13. ```python
+14. from more_itertools import windowed
+15. 
+16. result = list(windowed([1, 2, 3, 4, 5], 1))
+17. # Returns: [(1,), (2,), (3,), (4,), (5,), (None,)]
+18. # Expected: [(1,), (2,), (3,), (4,), (5,)]
+19. ```
+20. 
+21. There's an unwanted `(None,)` tuple being appended to the output. This didn't happen in the version I was using before (I think it was 10.x).
+22. 
+23. This is breaking my data processing pipeline — I iterate over the windowed results and each item goes through a validation step that rejects None. With the extra entry at the end, the whole pipeline fails.
+24. 
+25. I initially thought maybe I had a dependency version conflict or something, but I reproduced it in a clean virtual environment. Could be some edge case with how the function handles reaching the end of a sequence? Larger window sizes seem fine from my quick testing, it's specifically with a window of 1 that I see the problem.
+26. 
+27. Environment: Python 3.11.4, installed via pip
+28. 
+29. ## Setup (if needed)
+30. ```bash
+31. docker exec bugbash-f91e7cdc bash -c "cd /repo && pip install -e ."
+32. ```
+33. 
+34. ## Testing
+35. Files are bind-mounted — edits in /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo are immediately visible
+36. in the container. No sync step is needed.
+37. ```bash
+38. docker exec bugbash-f91e7cdc bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+39. ```
+40. 
+41. ## Workflow
+42. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo.
+43.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+44. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+45. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo.
+46. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+47.    docker exec bugbash-f91e7cdc bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+48. 5. **Iterate** until all tests pass.
+49. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo && git diff` to output the final patch.
+50. 
+51. IMPORTANT:
+52. - Only modify files necessary to fix the bug.
+53. - Do NOT refactor or change unrelated code.
+54. - Ensure ALL existing tests still pass.
+55.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 11s</sub>
+
+### ✅ `grep`
+
+**/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo**
+
+"def windowed" (/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo)
+
+<details>
+<summary>6 matches</summary>
+
+```diff
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/case_metadata.json:747:  "patch": "diff --git a/more_itertools/more.py b/more_itertools/more.py\nindex ec92be0..ed64ee5 100755\n--- a/more_itertools/more.py\n+++ b/more_itertools/more.py\n@@ -227,20 +227,11 @@ def chunked(iterable, n, strict=False):\n     list is yielded.\n \n     \"\"\"\n-    iterator = iter(partial(take, n, iter(iterable)), [])\n     if strict:\n         if n is None:\n             raise ValueError('n must not be None when using strict mode.')\n \n-        def ret():\n-            for chunk in iterator:\n-                if len(chunk) != n:\n-                    raise ValueError('iterable is not divisible by n.')\n-                yield chunk\n-\n-        return ret()\n-    else:\n-        return iterator\n+    return iter(partial(take, n, iter(iterable), strict=strict), [])\n \n \n def first(iterable, default=_marker):\n@@ -1013,7 +1004,7 @@ def unique_to_each(*iterables):\n     return [list(filter(uniques.__contains__, it)) for it in pool]\n \n \n-def windowed(seq, n, fillvalue=None, step=1):\n+def windowed(seq, n, fillvalue=None, step=1, partial=True):\n     \"\"\"Return a sliding window of width *n* over the given iterable.\n \n         >>> all_windows = windowed([1, 2, 3, 4, 5], 3)\n@@ -1039,6 +1030,11 @@ def windowed(seq, n, fillvalue=None, step=1):\n         >>> padding = [None] * (n - 1)\n         >>> list(windowed(chain(padding, iterable), 3))\n         [(None, None, 1), (None, 1, 2), (1, 2, 3), (2, 3, 4)]\n+\n+    Set *partial* to ``False`` to exclude windows that would need fill values:\n+\n+        >>> list(windowed([1, 2, 3, 4, 5, 6], 4, step=3, partial=False))\n+        [(1, 2, 3, 4)]\n     \"\"\"\n     if n <= 0:\n         raise ValueError('n must be > 0')\n@@ -1054,14 +1050,19 @@ def windowed(seq, n, fillvalue=None, step=1):\n     if not window:\n         return\n     if len(window) < n:\n-        yield tuple(window) + ((fillvalue,) * (n - len(window)))\n+        if partial:\n+            yield tuple(window) + ((fillvalue,) * (n - len(window)))\n         return\n     yield tuple(window)\n \n-    # Create the filler for the next windows. The padding ensures\n-    # we have just enough elements to fill the last window.\n-    padding = (fillvalue,) * (n - 1 if step >= n else step - 1)\n-    filler = map(window.append, chain(iterator, padding))\n+    if partial:\n+        # Create the filler for the next windows. The padding ensures\n+        # we have just enough elements to fill the last window.\n+        padding = (fillvalue,) * (n if step >= n else step - 1)\n+        filler = map(window.append, chain(iterator, padding))\n+    else:\n+        # No padding needed when partial windows are excluded\n+        filler = map(window.append, iterator)\n \n     # Generate the rest of the windows\n     for _ in islice(filler, step - 1, None, step):\ndiff --git a/more_itertools/recipes.py b/more_itertools/recipes.py\nindex b984d86..5c1b360 100644\n--- a/more_itertools/recipes.py\n+++ b/more_itertools/recipes.py\n@@ -110,7 +110,7 @@ else:  # pragma: no cover\n     _max_heap_available = True\n \n \n-def take(n, iterable):\n+def take(n, iterable, strict=False):\n     \"\"\"Return first *n* items of the *iterable* as a list.\n \n         >>> take(3, range(10))\n@@ -122,8 +122,19 @@ def take(n, iterable):\n         >>> take(10, range(3))\n         [0, 1, 2]\n \n+    If *strict* is ``True`` and there are fewer than *n* items in the\n+    iterable, ``ValueError`` is raised.\n+\n+        >>> take(10, range(3), strict=True)\n+        Traceback (most recent call last):\n+        ...\n+        ValueError: iterable is not divisible by n.\n+\n     \"\"\"\n-    return list(islice(iterable, n))\n+    result = list(islice(iterable, n))\n+    if strict and result and len(result) < n:\n+        raise ValueError('iterable is not divisible by n.')\n+    return result\n \n \n def tabulate(function, start=0):\n@@ -802,7 +813,22 @@ def _sliding_window_deque(iterable, n):\n         yield tuple(window)\n \n \n-def sliding_window(iterable, n):\n+def _sliding_window_step(iterable, n, step):\n+    # Path for step > 1: yield every *step*-th window.\n+    iterator = iter(iterable)\n+    window = deque(islice(iterator, n), maxlen=n)\n+    if len(window) == n:\n+        yield tuple(window)\n+    counter = 0\n+    for x in iterator:\n+        window.append(x)\n+        counter += 1\n+        if counter == step:\n+            yield tuple(window)\n+            counter = 0\n+\n+\n+def sliding_window(iterable, n, step=1):\n     \"\"\"Return a sliding window of width *n* over *iterable*.\n \n         >>> list(sliding_window(range(6), 4))\n@@ -813,8 +839,19 @@ def sliding_window(iterable, n):\n         >>> list(sliding_window(range(3), 4))\n         []\n \n+    Each window will advance in increments of *step*:\n+\n+        >>> list(sliding_window('ABCDEFG', 3, step=2))\n+        [('A', 'B', 'C'), ('C', 'D', 'E'), ('E', 'F', 'G')]\n+\n     For a variant with more features, see :func:`windowed`.\n     \"\"\"\n+    if step < 1:\n+        raise ValueError(f'step must be at least one, not {step}')\n+    if step > 1:\n+        if n < 1:\n+            raise ValueError(f'n should be at least one, not {n}')\n+        return _sliding_window_step(iterable, n, step)\n     if n > 20:\n         return _sliding_window_deque(iterable, n)\n     elif n > 2:\ndiff --git a/test_synthetic_0.py b/test_synthetic_0.py\nnew file mode 100644\nindex 0000000..d09c096\n--- /dev/null\n+++ b/test_synthetic_0.py\n@@ -0,0 +1,9 @@\n+from more_itertools import windowed\n+\n+\n+def test_windowed_single_element_windows():\n+    \"\"\"windowed with n=1 should yield exactly one tuple per element,\n+    with no extra None-padded windows appended.\"\"\"\n+    result = list(windowed([1, 2, 3, 4, 5], 1))\n+    expected = [(1,), (2,), (3,), (4,), (5,)]\n+    assert result == expected\n",
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py:1007:def windowed(seq, n, fillvalue=None, step=1, partial=True):
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py:4135:def windowed_complete(iterable, n):
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.pyi:254:def windowed(
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.pyi:258:def windowed(
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.pyi:744:def windowed_complete(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 14s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py (lines 1040-1080)
+
+<details>
+<summary>41 lines</summary>
+
+```
+1040.         raise ValueError('n must be > 0')
+1041.     if step < 1:
+1042.         raise ValueError('step must be >= 1')
+1043. 
+1044.     iterator = iter(seq)
+1045. 
+1046.     # Generate first window
+1047.     window = deque(islice(iterator, n), maxlen=n)
+1048. 
+1049.     # Deal with the first window not being full
+1050.     if not window:
+1051.         return
+1052.     if len(window) < n:
+1053.         if partial:
+1054.             yield tuple(window) + ((fillvalue,) * (n - len(window)))
+1055.         return
+1056.     yield tuple(window)
+1057. 
+1058.     if partial:
+1059.         # Create the filler for the next windows. The padding ensures
+1060.         # we have just enough elements to fill the last window.
+1061.         padding = (fillvalue,) * (n if step >= n else step - 1)
+1062.         filler = map(window.append, chain(iterator, padding))
+1063.     else:
+1064.         # No padding needed when partial windows are excluded
+1065.         filler = map(window.append, iterator)
+1066. 
+1067.     # Generate the rest of the windows
+1068.     for _ in islice(filler, step - 1, None, step):
+1069.         yield tuple(window)
+1070. 
+1071. 
+1072. def substrings(iterable):
+1073.     """Yield all of the substrings of *iterable*.
+1074. 
+1075.         >>> [''.join(s) for s in substrings('more')]
+1076.         ['m', 'o', 'r', 'e', 'mo', 'or', 're', 'mor', 'ore', 'more']
+1077. 
+1078.     Note that non-string iterables can also be subdivided.
+1079. 
+1080.         >>> list(substrings([0, 1, 2]))
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### 💬 Copilot
+
+Found the bug. On line 1061, the padding calculation uses `n` but should use `n - 1`. When `n=1` and `step=1`, `step \>= n` is true, so padding becomes `(None,) * 1` instead of `(None,) * 0`, producing the extra window.
+
+---
+
+<sub>⏱️ 23s</sub>
+
+### ✅ `edit`
+
+**edit the file at /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py.**
+
+/tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py
+
+```
+File /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo/more_itertools/more.py updated with changes.
+```
+
+
+---
+
+<sub>⏱️ 29s</sub>
+
+### ✅ `bash`
+
+**Run tests to validate fix**
+
+$ docker exec bugbash-f91e7cdc bash -c "cd /repo && python3 -m pytest tests/test_more.py::ReplaceTests::test_basic tests/test_more.py::ReplaceTests::test_count tests/test_more.py::ReplaceTests::test_iterable_substitutes tests/test_more.py::WindowedTests::test_basic tests/test_more.py::WindowedTests::test_step -xvs"
+
+<details>
+<summary>26 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.3, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/test_more.py::ReplaceTests::test_basic PASSED
+tests/test_more.py::ReplaceTests::test_count PASSED
+tests/test_more.py::ReplaceTests::test_iterable_substitutes PASSED
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=6)
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=5)
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=4)
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=3)
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=2)
+tests/test_more.py::WindowedTests::test_basic SUBPASSED(n=1)
+tests/test_more.py::WindowedTests::test_basic PASSED
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=2)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=3)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=4)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=5)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=6)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=3, step=7)
+tests/test_more.py::WindowedTests::test_step SUBPASSED(n=7, step=8)
+tests/test_more.py::WindowedTests::test_step PASSED
+
+==================== 5 passed, 13 subtests passed in 0.24s =====================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### 💬 Copilot
+
+All 5 tests pass. Let me show the final diff:
+
+---
+
+<sub>⏱️ 33s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__more-itertools__windowed-partial-mode__logic-algorithm__64b5bd6a_claude-opus-4.6_q41w5tzo/repo && git diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/more_itertools/more.py b/more_itertools/more.py
+index ed64ee5..e99b7be 100755
+--- a/more_itertools/more.py
++++ b/more_itertools/more.py
+@@ -1058,7 +1058,7 @@ def windowed(seq, n, fillvalue=None, step=1, partial=True):
+     if partial:
+         # Create the filler for the next windows. The padding ensures
+         # we have just enough elements to fill the last window.
+-        padding = (fillvalue,) * (n if step >= n else step - 1)
++        padding = (fillvalue,) * (n - 1 if step >= n else step - 1)
+         filler = map(window.append, chain(iterator, padding))
+     else:
+         # No padding needed when partial windows are excluded
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### 💬 Copilot
+
+**Fix:** Changed `n` to `n - 1` in the padding calculation on line 1061. The padding should be `n - 1` fill values (not `n`) when `step \>= n`, matching the original pre-patch logic. With `n=1`, this correctly produces zero padding elements, eliminating the spurious `(None,)` at the end.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
